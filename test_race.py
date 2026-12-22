@@ -234,6 +234,7 @@ class BrowserSessionTests(unittest.TestCase):
             target = self.request(token=tokens[0])["target"]
             win = self.request(token=tokens[0],round=state["round"],typed=target)
             self.assertEqual(win["winner"],"a")
+            self.assertEqual([p["streak"] for p in win["players"]],[1,0])
             for t in tokens:
                 next_race = self.request(token=t,action="ready")
             self.assertEqual(next_race["remaining"],3)

@@ -111,7 +111,7 @@ class Room:
             if not name.isprintable() or not 1 <= len(name) <= 16:
                 return {"error": "Choose a unique name (1-16 characters)."}
             token = secrets.token_urlsafe(24)
-            self.players[token] = dict(name=name, wins=0, ready=False, progress=0)
+            self.players[token] = dict(name=name, wins=0, streak=0, ready=False, progress=0)
 
         if token not in self.players:
             return {"error": "Session expired. Join again."}
@@ -152,13 +152,15 @@ class Room:
                 self.finish = now
                 self.winner = player["name"]
                 player["wins"] += 1
+                for racer in self.players.values():
+                    racer["streak"] = racer["streak"] + 1 if racer is player else 0
 
         if self.winner:
             remaining = self.start - self.finish
         standings = sorted(self.players.values(), key=lambda p: (-p["wins"], -p["progress"]))
         return dict(seats=MAX_PLAYERS - len(self.players), number=self.round_number, token=token, round=self.start, remaining=remaining, winner=self.winner,
                     target=self.target if self.start is not None and remaining <= 0 else "",
-                    players=[{k: p[k] for k in ("name", "progress", "ready", "wins")}
+                    players=[{k: p[k] for k in ("name", "progress", "ready", "wins", "streak")}
                              for p in standings])
 
 
