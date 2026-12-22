@@ -327,14 +327,19 @@ function loadDriver() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(driverKey())); } catch {}
   const read = key => Number.isSafeInteger(saved?.[key]) ? Math.max(0, saved[key]) : 0;
-  driver = {streak: read("streak"), characters: read("characters"), last: read("last")};
+  driver = {streak: read("streak"), characters: read("characters"), last: read("last"), wins: read("wins")};
   showDriver();
 }
 function formatTotal(value) {
   return value.toLocaleString("en-US");
 }
+function levelLabel(count) {
+  const stage = Math.floor(count / 3);
+  return stage >= 5 ? "Level 6 · Max" : "Level " + (stage + 1) + " · " + (3 - count % 3) + " to next";
+}
 function showDriver() {
-  el("careerStats").textContent = "Best win streak: " + driver.streak + " · Winning characters: " + formatTotal(driver.characters) +
+  el("careerStats").textContent = formatTotal(driver.wins) + " wins · " +
+    levelLabel(driver.wins) + " · Best win streak: " + driver.streak + " · Winning characters: " + formatTotal(driver.characters) +
     (driver.last ? " · Last win: " + driver.last + " WPM" : "");
 }
 function saveDriver() {
@@ -356,6 +361,7 @@ function recordResult(state) {
   totalTime += Math.max(0, -state.remaining);
   if (state.winner === el("nick").value?.trim()) {
     wins++;
+    driver.wins++;
     if (state.remaining < 0) {
       const wpm = Math.round(state.target.length * 12 / -state.remaining);
       driver.last = wpm;

@@ -139,6 +139,9 @@ async function run(){
   ctx.loadDriver();
   assert.match(get("careerStats").textContent,/Last win: 20 WPM/);
   assert.equal(ctx.formatTotal(1234567),"1,234,567");
+  assert.equal(ctx.levelLabel(2),"Level 1 · 1 to next");
+  assert.equal(ctx.levelLabel(3),"Level 2 · 3 to next");
+  assert.equal(ctx.levelLabel(15),"Level 6 · Max");
   assert.equal(classes.finished,false);
   assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
