@@ -400,7 +400,7 @@ function renderLanes(players) {
   el("ranking").replaceChildren(...players.map(player => {
     const row = document.createElement("li");
     if (player.name === el("nick").value) row.className = "selected";
-    row.textContent = player.name + " · Wins: " + player.wins;
+    row.textContent = player.name + " · Wins: " + player.wins + " · Streak: " + (player.streak || 0);
     return row;
   }));
   el("lanes").replaceChildren();
