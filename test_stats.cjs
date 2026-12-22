@@ -6,9 +6,10 @@ const get = id => fields[id] ??= {style:{},classList:{toggle(){}},append(){},rep
 let state={token:"session",round:1,target:"hello",remaining:-6,players:[]};
 const offsets = [];
 const motion = {};
+let laneParts;
 const element = () => ({
   style:{setProperty(key, value){ motion[key] = value; if (key === "--offset") offsets.push(value); }},
-  append(){}
+  append(...parts){laneParts=parts;}
 });
 let delay;
 const ctx=vm.createContext({AbortController,clearTimeout,document:{getElementById:get,createElement:element},fetch:async()=>({json:async()=>state}),setTimeout(fn,ms){delay=ms;}});
@@ -30,6 +31,7 @@ async function run(){
   ctx.renderLanes([{name:"Jo",wins:0,progress:40}]);
   assert.equal(motion["--curb"],"-32px");
   assert.equal(motion["--forest"],"0px");
+  assert.equal(laneParts[2].className,"flag");
   assert.deepEqual(offsets, ["-24px"]);
   assert.match(ctx.carIcon(), /#ff7043/);
   assert.match(ctx.carIcon(true), /#4a9fde/);

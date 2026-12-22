@@ -94,6 +94,8 @@ button:active{transform:translateY(1px)}
   .forest .lane .trees{background-position-x:var(--forest),calc(var(--forest) + 32px)}
 }
 .night .mirrors{fill:#fff3ba}
+.lane .flag{position:absolute;right:-4px;top:0;width:8px;height:28px;
+  background:repeating-conic-gradient(#eee 0 25%,#151b20 0 50%) 0 0/8px 8px}
 </style>
 <small>LIVE MULTIPLAYER &nbsp; / &nbsp; 2-8 RACERS</small>
 <h1>TYPER <span>RACE</span></h1>
@@ -385,7 +387,9 @@ function renderLanes(players) {
     lane.style.setProperty("--forest", -(p.progress * 2 % 80) + "px");
     const trees = document.createElement("span");
     trees.className = "trees";
-    lane.append(trees, bar, car);
+    const flag = document.createElement("span");
+    flag.className = "flag";
+    lane.append(trees, bar, flag, car);
     el("lanes").append(p.name + (p.name === el("nick").value ? " (you)" : "") + " · " + p.wins + (p.wins === 1 ? " win" : " wins") + (p.ready ? "  ✓" : ""), lane);
   }
 }
