@@ -234,6 +234,12 @@ el("room").onkeydown = event => {
     el("board").focus();
     return;
   }
+  if (event.key.toLowerCase() === "r" && finished && !el("ready").hidden &&
+      el("ready").textContent === "Rematch") {
+    event.preventDefault();
+    el("ready").click();
+    return;
+  }
   const id = roomKeys[event.key.toLowerCase()];
   if (id && !el(id).hidden) {
     event.preventDefault();
