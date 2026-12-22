@@ -136,6 +136,8 @@ async function run(){
   ctx.recordResult({round:55,winner:"Sam",target:"hello",remaining:-3});
   ctx.recordResult({round:55,winner:"Sam",target:"hello",remaining:-3});
   assert.match(get("careerStats").textContent,/Winning characters: 5/);
+  ctx.loadDriver();
+  assert.match(get("careerStats").textContent,/Last win: 20 WPM/);
   assert.equal(classes.finished,false);
   assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
