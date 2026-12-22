@@ -234,6 +234,12 @@ el("room").onkeydown = event => {
     el("board").focus();
     return;
   }
+  if (event.key.toLowerCase() === "r" && finished && !el("ready").hidden &&
+      el("ready").textContent === "Rematch") {
+    event.preventDefault();
+    el("ready").click();
+    return;
+  }
   const id = roomKeys[event.key.toLowerCase()];
   if (id && !el(id).hidden) {
     event.preventDefault();
@@ -521,6 +527,7 @@ async function poll() {
     if (el("ready").textContent !== label) el("ready").textContent = label;
     el("capacity").textContent = state.seats ? "Invite racers · " + state.seats +
       (state.seats === 1 ? " seat left" : " seats left") : "Room full";
+    el("ready").title = state.winner ? "R to request a rematch" : "";
     const readyCount = state.players.filter(p => p.ready).length;
     const message = state.winner ? status + " · Rematch " + readyCount + "/" + state.players.length
       : round ? status : state.players.length < 2
