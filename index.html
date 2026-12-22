@@ -246,6 +246,20 @@ const recent = [];
 let totalTime = 0;
 let games = 0, wins = 0, streak = 0, lastResult = null;
 
+function courseRecord(name, course, speed = 0) {
+  const key = "typer:best:" + JSON.stringify([name, course]);
+  let best = 0;
+  try {
+    const saved = Number(localStorage.getItem(key));
+    if (Number.isSafeInteger(saved) && saved > 0) best = saved;
+  } catch {}
+  if (Number.isSafeInteger(speed) && speed > best) {
+    best = speed;
+    try { localStorage.setItem(key, String(best)); } catch {}
+  }
+  return best;
+}
+
 function recordResult(state) {
   if (!state.winner || state.round === lastResult) return;
   lastResult = state.round;
