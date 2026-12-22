@@ -505,6 +505,7 @@ async function poll() {
       recent.length = 0;
       el("history").hidden = true;
       el("results").replaceChildren();
+      if (lastName) el("resetTrim").onclick();
       lastName = el("nick").value;
     }
     if (joining) showBest(courseRecord(el("nick").value, state.level));
