@@ -330,8 +330,11 @@ function loadDriver() {
   driver = {streak: read("streak"), characters: read("characters"), last: read("last")};
   showDriver();
 }
+function formatTotal(value) {
+  return value.toLocaleString("en-US");
+}
 function showDriver() {
-  el("careerStats").textContent = "Best win streak: " + driver.streak + " · Winning characters: " + driver.characters +
+  el("careerStats").textContent = "Best win streak: " + driver.streak + " · Winning characters: " + formatTotal(driver.characters) +
     (driver.last ? " · Last win: " + driver.last + " WPM" : "");
 }
 function saveDriver() {
@@ -441,7 +444,7 @@ function renderLanes(players) {
   el("ranking").replaceChildren(...players.map(player => {
     const row = document.createElement("li");
     if (player.name === el("nick").value) row.className = "selected";
-    row.textContent = player.name + " · Wins: " + player.wins + " · Streak: " + (player.streak || 0);
+    row.textContent = player.name + " · Wins: " + formatTotal(player.wins) + " · Streak: " + (player.streak || 0);
     return row;
   }));
   el("lanes").replaceChildren();
