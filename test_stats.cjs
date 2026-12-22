@@ -29,6 +29,7 @@ async function run(){
   get("nick").value = "Jo";
   ctx.renderLanes([{name:"Jo",wins:0,progress:40}]);
   assert.equal(motion["--curb"],"-32px");
+  assert.equal(motion["--forest"],"0px");
   assert.deepEqual(offsets, ["-24px"]);
   assert.match(ctx.carIcon(), /#ff7043/);
   assert.match(ctx.carIcon(true), /#4a9fde/);
