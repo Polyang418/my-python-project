@@ -125,6 +125,14 @@ async function run(){
   get("status").classList.toggle = (key,on) => classes[key]=on;
   state={round:2,target:"",remaining:3,players:[]};
   await ctx.poll();
+  const drivers = new Map();
+  ctx.localStorage = {getItem:k=>drivers.get(k),setItem:(k,v)=>drivers.set(k,v)};
+  drivers.set("typer:driver:Jo",JSON.stringify({streak:7}));
+  ctx.loadDriver();
+  assert.match(get("careerStats").textContent,/streak: 7/);
+  get("nick").value="Sam";
+  ctx.loadDriver();
+  assert.match(get("careerStats").textContent,/streak: 0/);
   assert.equal(classes.finished,false);
   assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
