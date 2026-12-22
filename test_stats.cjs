@@ -152,6 +152,10 @@ async function run(){
   ctx.localStorage.setItem=()=>{throw new Error("disabled")};
   ctx.saveDriver();
   assert.match(get("storageNote").textContent,/only for this session/);
+  assert.equal(ctx.storedNickname("  Renée  "),"Renée");
+  assert.equal(ctx.storedNickname("A\u202eB"),"");
+  assert.equal(ctx.storedNickname("x".repeat(17)),"");
+  assert.equal(ctx.storedNickname(null),"");
   assert.equal(classes.finished,false);
   assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
