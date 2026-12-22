@@ -72,6 +72,11 @@ async function run(){
   get("typed").hidden = false;
   get("room").onkeydown(nightKey);
   assert.equal(nightClicks,1);
+  ctx.renderLanes([{name:"Jo",wins:0,progress:40}]);
+  get("ranking").hidden = true;
+  get("board").onclick();
+  assert.equal(get("ranking").hidden,false);
+  assert.equal(get("ranking").rows[0].textContent,"Jo · Wins: 0");
   const input=get("typed");
   function type(value,data){
     input.value=value;
