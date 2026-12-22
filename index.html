@@ -106,6 +106,12 @@ button:active{transform:translateY(1px)}
 <option value="60" selected>1 minute</option>
 <option value="120">2 minutes</option>
 </select></label>
+<label>Personal pace<select id="pace">
+<option value="0">No target</option>
+<option value="30">Easy · 30 WPM</option>
+<option value="40">Normal · 40 WPM</option>
+<option value="60">Fast · 60 WPM</option>
+</select></label>
 <button>Join race</button>
 <details id="garage">
 <summary>Garage</summary>
@@ -130,6 +136,7 @@ button:active{transform:translateY(1px)}
 <small id="position"></small><div id="lanes"></div>
 <button id="ready">Ready</button>
 <span id="stats"></span> <small id="distance"></small>
+<small id="gap"></small>
 <p id="prompt"></p>
 <small id="hint"></small>
 <input id="typed" aria-describedby="prompt hint" maxlength="160" autocorrect="off" aria-label="Type the sentence" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
@@ -144,6 +151,20 @@ const el = id => document.getElementById(id);
 const typed = el("typed");
 let token = "", round = null, action = "";
 try { el("nick").value = localStorage.getItem("racerName") || ""; } catch {}
+const pace = el("pace");
+try {
+  const saved = localStorage.getItem("personalPace");
+  if (["0", "30", "40", "60"].includes(saved)) pace.value = saved;
+} catch {}
+pace.onchange = () => {
+  try { localStorage.setItem("personalPace", pace.value); } catch {}
+};
+pace.onkeydown = event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || !/^[0-3]$/.test(event.key)) return;
+  event.preventDefault();
+  pace.value = ["0", "30", "40", "60"][Number(event.key)];
+  pace.onchange();
+};
 el("generate").onclick = () => {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(6));
@@ -195,6 +216,10 @@ function showStats(seconds) {
   el("distance").textContent = prefix + " / " + target.length + " characters";
   const speed = seconds > 0 ? Math.round(prefix * 12 / seconds) : 0;
   const accuracy = attempts ? Math.round(100 * hits / attempts) + "%" : "--";
+  const goal = Number(el("pace").value);
+  const difference = speed - goal;
+  el("gap").textContent = goal ? (difference === 0 ? "On target" :
+    Math.abs(difference) + " WPM " + (difference > 0 ? "above" : "below") + " target") : "";
   el("stats").title = "Errors: " + (attempts - hits) + " / Attempts: " + attempts;
   el("stats").textContent = speed + " WPM  /  " + accuracy + " accuracy";
 }
@@ -353,7 +378,7 @@ async function poll() {
       previousLanes = "";
       round = null;
       typed.value = "";
-      el("stats").textContent = "";
+      el("stats").textContent = el("gap").textContent = "";
       el("distance").textContent = "";
       el("status").textContent = state.error || "You left the room.";
       el("join").hidden = false;
@@ -383,7 +408,7 @@ async function poll() {
       round = state.round;
       attempts = hits = 0;
       finished = false;
-      el("stats").textContent = "";
+      el("stats").textContent = el("gap").textContent = "";
       el("distance").textContent = "";
       typed.value = "";
       typed.className = "";

@@ -62,11 +62,13 @@ async function run(){
     input.selectionStart=value.length;
     input.oninput({data});
   }
+  get("pace").value = "30";
   type("hellx","hellx");
   assert.equal(get("hint").textContent,"Character 5: type o");
   await ctx.poll();
   assert.match(get("stats").title,/Errors: 1 .* Attempts: 5/);
   assert.equal(get("distance").textContent,"4 / 5 characters");
+  assert.equal(get("gap").textContent,"22 WPM below target");
   assert.equal(get("stats").textContent,"8 WPM  /  80% accuracy");
   input.value = "hell";
   input.oninput({data:"x",inputType:"deleteContentBackward"});
