@@ -79,3 +79,5 @@ Only you see your pace comparison. It has no effect on who wins.
 After a finish, press R with focus in the room to request a rematch. L opens standings and Escape closes them.
 
 Press G after a finish to leave and select a new driver. This releases your room seat.
+
+Switching names restores factory trim unless you customize the car again before joining.
