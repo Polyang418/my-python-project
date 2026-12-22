@@ -77,6 +77,10 @@ async function run(){
   get("board").onclick();
   assert.equal(get("ranking").hidden,false);
   assert.equal(get("ranking").rows[0].textContent,"Jo · Wins: 0");
+  get("typed").hidden = true;
+  get("room").onkeydown({...nightKey,key:"Escape"});
+  assert.equal(get("ranking").hidden,true);
+  assert.equal(get("board").ariaExpanded,"false");
   const input=get("typed");
   function type(value,data){
     input.value=value;

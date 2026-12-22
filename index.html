@@ -227,6 +227,11 @@ const roomKeys = {n:"night", l:"board"};
 el("room").onkeydown = event => {
   if (event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
       event.target.tagName === "INPUT" || !typed.hidden) return;
+  if (event.key === "Escape" && !el("ranking").hidden) {
+    showRanking(false);
+    el("board").focus();
+    return;
+  }
   const id = roomKeys[event.key.toLowerCase()];
   if (id && !el(id).hidden) {
     event.preventDefault();
