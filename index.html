@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Typer Race</title>
+<style>
+*{box-sizing:border-box}
+body{background:#111729;color:#eef3ff;font:17px system-ui;margin:8vh auto;padding:20px;max-width:720px}
+h1{font:bold italic clamp(38px,9vw,72px) system-ui;letter-spacing:-.05em;margin:0}
+span,small{color:#62efbb}
+section{background:#1c253e;border-radius:18px;padding:24px;margin-top:24px}
+input,button,select{font:inherit;border:0;border-radius:8px;padding:12px;max-width:100%}
+button{cursor:pointer;background:#62efbb;font-weight:bold;margin-top:8px}
+#typed{width:100%}
+#prompt,#typed{font:20px/1.5 monospace}
+.urgent{color:#ffbd94}
+#typed.bad{outline:3px solid coral}
+progress{width:100%;accent-color:#62efbb;margin:6px 0 14px}
+#join:not([hidden]){display:grid;gap:14px;padding:22px;background:#1c253e;border-radius:18px}
+#join label{display:grid;gap:6px;font-size:15px}
+#join input,#join select{width:100%;font-size:17px}
+@media(min-width:580px){
+  #join:not([hidden]){grid-template-columns:1fr auto;align-items:end}
+  #join label:first-child{grid-column:1/-1}
+  #join button{margin:0}
+}
+@media(max-width:579px){
+  body{margin:12px auto;padding:14px}
+  section,#join:not([hidden]){padding:16px}
+  #join button{margin:0}
+}
+#generate,#leave{background:#283556;color:#e1eaff;border:1px solid #566586}
+button:hover{filter:brightness(1.12)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #ffd477;outline-offset:4px}
+#join small{grid-column:1/-1;color:#c3d0e4;line-height:1.5}
+#code{text-transform:uppercase;letter-spacing:.09em} #code::placeholder{text-transform:none;letter-spacing:normal}
+#hint:not(:empty){display:block;color:#ffbd94;margin:0 0 12px} #typed.bad{box-shadow:0 0 0 5px #462635}
+.lane{position:relative;margin:4px 19px 10px;height:28px}
+.lane i{position:absolute;top:0;transform:translateX(-50%)}
+.lane progress{height:7px;margin:10px 0}
+.lane svg{filter:drop-shadow(3px 3px 0 #20232a)}
+#garage{grid-column:1/-1} #garage summary{cursor:pointer} #preview{background:#344263;vertical-align:middle} #preview svg{width:76px;height:54px}
+#garage[open]{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#garage summary{width:100%;padding:6px 0;color:#62efbb}
+#garage button:not(#preview){background:#344263;color:white;font-size:14px;margin:0}
+#garage button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #62efbb}
+#paintName{min-width:5ch}
+.lane{
+  --markers:repeating-linear-gradient(90deg,#fff3ba 0 6px,transparent 6px 56px);
+  background:var(--markers) 0 3px/56px 2px repeat-x,
+             var(--markers) 0 21px/56px 2px repeat-x #30343b;
+  border-radius:4px;
+  box-shadow:0 0 0 3px #30343b;
+}
+@media(prefers-reduced-motion:no-preference){
+  .lane{background-position:var(--offset) 3px,var(--offset) 21px}
+}
+.lane::before{content:"";display:block;position:absolute;inset:13px 0 auto;height:2px;background:repeating-linear-gradient(90deg,white 0 14px,transparent 14px 28px);opacity:.55}
+.lane progress{position:absolute;bottom:0;left:0;height:4px;margin:0}
+.lane::after{content:"";position:absolute;inset:-2px 0 auto;height:3px;background:repeating-linear-gradient(90deg,#d96050 0 8px,#f2d17a 8px 16px);opacity:.72}
+.lane i{z-index:1}
+.night .lane{background-color:#182237;box-shadow:0 0 0 3px #182237}
+#night{background:#344263;color:white}
+#night[aria-pressed=true]{outline:2px solid #93b7cd}
+.night .lane::before{background:repeating-linear-gradient(90deg,#93b7cd 0 14px,transparent 14px 28px)}
+.night .lane{--markers:repeating-linear-gradient(90deg,white 0 6px,transparent 6px 56px);background-size:56px 3px}
+#room:has(#typed.bad:not([hidden])) .mine .lamps{fill:#ff2424}
+@media(prefers-reduced-motion:no-preference){.lane::before{background-position-x:var(--stripe)} .night .lane::before{background-position-x:var(--stripe)}}
+#invite{margin:10px 0} #invite summary{cursor:pointer} #link{width:100%;margin:6px 0}
+@media(max-width:579px){
+  #room{overflow-wrap:anywhere}
+  #roomName,#record{font-size:15px}
+  #stats,#distance{display:block;margin:6px 0}
+  #prompt{font-size:18px;margin:10px 0}
+  #typed{font-size:18px;padding:10px}
+  #lanes{max-height:28vh;overflow-y:auto;padding:4px 0}
+  #invite summary,#history summary{padding:12px 0}
+}
+.forest .lane{box-shadow:0 0 0 4px #264d39}
+.forest.night .lane{box-shadow:0 0 0 4px #102a26}
+#forest{background:#23543f;color:white}
+#forest[aria-pressed=true]{outline:2px solid #62efbb}
+.forest .lane{margin-block:12px 16px}
+.forest .trees{
+  --leaf:#40865a;
+  --tree:radial-gradient(circle,var(--leaf) 4px,#17392a 4px 5px,transparent 5px);
+  position:absolute;inset:-11px 0;pointer-events:none;
+  background:var(--tree) 0 0/80px 10px repeat-x,var(--tree) 32px 100%/80px 10px repeat-x;
+}
+.forest.night .trees{--leaf:#1c473a}
+</style>
+<small>LIVE MULTIPLAYER &nbsp; / &nbsp; 2-8 RACERS</small>
+<h1>TYPER <span>RACE</span></h1>
+<p id="status" role="status">Join the lobby with your friends.</p>
+<form id="join">
+<label>Nickname<input id="nick" autocomplete="nickname" aria-label="Nickname" placeholder="Your nickname" maxlength="16" required></label>
+<label>Room code<input id="code" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Room code" placeholder="Room code (optional)" pattern="[A-Za-z0-9]{1,8}" maxlength="8"></label>
+<button type="button" id="generate">New code</button>
+<label>New room <select id="level">
+<option>Easy</option><option selected>Normal</option><option>Hard</option>
+<optgroup label="Practice drills"><!-- drills --></optgroup>
+</select></label>
+<label>Time limit<select id="duration">
+<option value="30">30 seconds</option>
+<option value="60" selected>1 minute</option>
+<option value="120">2 minutes</option>
+</select></label>
+<button>Join race</button>
+<details id="garage">
+<summary>Garage</summary>
+<button type="button" id="preview" aria-label="Change car paint"></button>
+<output id="paintName"></output>
+<button type="button" id="paint">Next paint (c)</button>
+<button type="button" id="back">Previous paint (Shift+C)</button>
+<button type="button" id="shuffle">Random paint (z)</button>
+<button type="button" id="decal">Toggle stripe (v)</button>
+<button type="button" id="wing">Spoiler (b)</button>
+<button type="button" id="tint">Tint glass (t)</button>
+<button type="button" id="contrast">Stripe color (h)</button>
+<button type="button" id="resetTrim">Reset trim (0)</button>
+</details>
+<small>Share a code to race together. Leave it blank for MAIN. The first racer chooses the course.</small></form>
+<section id="room" hidden>
+<p id="roomName"></p><details id="invite"><summary id="capacity">Invite racers</summary>
+<button id="copyLink">Copy link</button>
+<input id="link" readonly aria-label="Room link">
+<small>For other devices, open the game using the host’s LAN address before sharing.</small>
+</details>
+<small id="position"></small><div id="lanes"></div>
+<button id="ready">Ready</button>
+<span id="stats"></span> <small id="distance"></small>
+<p id="prompt"></p>
+<small id="hint"></small>
+<input id="typed" aria-describedby="prompt hint" maxlength="160" autocorrect="off" aria-label="Type the sentence" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
+<p id="record"></p><small id="timePlayed"></small>
+<details id="history" hidden><summary>Recent rounds</summary><ol id="results"></ol></details>
+<button id="forest" aria-pressed="false">Forest track</button>
+<button id="night" aria-pressed="false">Night track</button>
+<button id="leave">Leave room</button>
+</section>
+<script>
+const el = id => document.getElementById(id);
+const typed = el("typed");
+let token = "", round = null, action = "";
+try { el("nick").value = localStorage.getItem("racerName") || ""; } catch {}
+el("generate").onclick = () => {
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  el("code").value = Array.from(bytes, b => letters[b % letters.length]).join("");
+};
+el("join").onsubmit = event => {
+  event.preventDefault();
+  el("nick").value = el("nick").value.trim().normalize("NFC");
+  if (!el("nick").value) {
+    el("status").textContent = "Enter a nickname first.";
+    el("nick").focus();
+    return;
+  }
+  el("join").hidden = true;
+  action = "join";
+  el("status").textContent = "Joining room...";
+  try { localStorage.setItem("racerName", el("nick").value.trim()); } catch {}
+  poll();
+};
+if (typeof location !== "undefined") {
+  el("code").value = new URLSearchParams(location.search).get("room") || "";
+}
+el("ready").onclick = () => action = el("ready").textContent === "Cancel ready" ? "wait" : "ready";
+el("copyLink").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el("link").value);
+    el("copyLink").textContent = "Copied";
+  } catch {
+    el("link").select();
+    el("copyLink").textContent = "Copy selected text";
+  }
+};
+el("forest").onclick = () => {
+  const enabled = el("room").classList.toggle("forest");
+  el("forest").ariaPressed = String(enabled);
+};
+el("night").onclick = () => {
+  const night = el("room").classList.toggle("night");
+  el("night").ariaPressed = String(night);
+};
+el("leave").onclick = () => action = "leave";
+typed.onpaste = typed.ondrop = event => event.preventDefault();
+let attempts = 0, hits = 0, finished = false;
+
+function showStats(seconds) {
+  const target = el("prompt").textContent;
+  let prefix = 0;
+  while (prefix < typed.value.length && typed.value[prefix] === target[prefix]) prefix++;
+  el("distance").textContent = prefix + " / " + target.length + " characters";
+  const speed = seconds > 0 ? Math.round(prefix * 12 / seconds) : 0;
+  const accuracy = attempts ? Math.round(100 * hits / attempts) + "%" : "--";
+  el("stats").title = "Errors: " + (attempts - hits) + " / Attempts: " + attempts;
+  el("stats").textContent = speed + " WPM  /  " + accuracy + " accuracy";
+}
+
+typed.oninput = event => {
+  const target = el("prompt").textContent;
+  typed.classList.toggle("bad", !target.startsWith(typed.value));
+  const wrong = Array.from(typed.value).findIndex((c, i) => c !== target[i]);
+  const expected = target[wrong] === " " ? "Space" : target[wrong];
+  el("hint").textContent = wrong < 0 ? "" : expected
+    ? "Character " + (wrong + 1) + ": type " + expected
+    : "Remove extra characters";
+  if (!event.data || event.isComposing || event.inputType?.startsWith("delete")) return;
+  const offset = typed.selectionStart - event.data.length;
+  for (let i = 0; i < event.data.length; i++) {
+    attempts++;
+    if (target[offset + i] === event.data[i]) hits++;
+  }
+};
+
+let lastName = "";
+let bestStreak = 0, bestSpeed = 0;
+const recent = [];
+let totalTime = 0;
+let games = 0, wins = 0, streak = 0, lastResult = null;
+
+function recordResult(state) {
+  if (!state.winner || state.round === lastResult) return;
+  lastResult = state.round;
+  games++;
+  recent.unshift((state.level || "Race") + " · " + state.winner + " · " + (-state.remaining).toFixed(2) + "s");
+  if (recent.length > 5) recent.pop();
+  el("history").hidden = false;
+  el("results").replaceChildren(...recent.map(text => {
+    const row = document.createElement("li");
+    row.textContent = text;
+    return row;
+  }));
+  totalTime += Math.max(0, -state.remaining);
+  if (state.winner === el("nick").value?.trim()) {
+    wins++;
+    if (state.remaining < 0) {
+      const wpm = Math.round(state.target.length * 12 / -state.remaining);
+      bestSpeed = Math.max(bestSpeed, wpm);
+    }
+    streak++;
+    bestStreak = Math.max(streak, bestStreak);
+  } else {
+    streak = 0;
+  }
+  el("timePlayed").textContent = "Racing time: " + totalTime.toFixed(1) + "s";
+  el("record").textContent = "This tab: " + wins + "/" + games +
+    " wins · " + Math.round(100 * wins / games) + "% · Streak: " + streak + " · Best: " + bestStreak + (bestSpeed ? " · Peak: " + bestSpeed + " WPM" : "");
+}
+
+const paints = ["#ff7043", "#42e5ac", "#fbec72", "#ec6ec6", "#76c9ff", "#f5f5ee"];
+let paintIndex = 0;
+try { paintIndex = Math.max(0, paints.indexOf(localStorage.getItem("racePaint"))); } catch {}
+let striped = true;
+let wing = false;
+let tinted = false;
+let darkStripe = false;
+function carIcon(rival = false) {
+  return `<svg aria-hidden="true" viewBox="0 0 54 38" width="38" height="27">
+    <g transform="translate(52 19) rotate(90) translate(-14 0)">
+    <path fill="#111722" d="M-2 7h5v10h-5z M25 7h5v10h-5z M-2 33h5v10h-5z M25 33h5v10h-5z"/>
+    <rect width="28" height="50" fill="${rival ? "#4a9fde" : paints[paintIndex]}"/>
+    <rect x="4" y="8" width="20" height="10" fill="${rival ? "#253f51" : tinted ? "#445572" : "#9edbe4"}"/>
+    <path d="M6 15L12 10" stroke="#d3f2ff" stroke-width="2"/>
+    <path class="lamps" fill="#80242a" d="M2 45h5v3H2z M21 45h5v3h-5z"/>
+    <rect visibility="${striped || rival ? "visible" : "hidden"}" x="12" y="22" width="4" height="20" fill="${darkStripe && !rival ? "#192039" : "#fff1cf"}"/>
+    <rect visibility="${wing && !rival ? "visible" : "hidden"}" x="-1" y="41" width="30" height="3" fill="#141e2e"/>
+    </g></svg>`;
+}
+
+let previousLanes = "";
+const paintNames = ["Coral", "Mint", "Lemon", "Berry", "Ice", "Pearl"];
+function preview() {
+  try { localStorage.setItem("racePaint", paints[paintIndex]); } catch {}
+  el("paintName").textContent = paintNames[paintIndex];
+  el("preview").innerHTML = carIcon();
+  el("decal").ariaPressed = String(striped);
+  el("wing").ariaPressed = String(wing);
+  el("tint").ariaPressed = String(tinted);
+  el("contrast").ariaPressed = String(darkStripe);
+  el("paint").style.borderLeft = "24px solid " + paints[paintIndex];
+  previousLanes = "";
+}
+preview();
+function paint(step) {
+  paintIndex = (paintIndex + step + paints.length) % paints.length;
+  preview();
+}
+el("preview").onclick = el("paint").onclick = () => paint(1);
+el("back").onclick = () => paint(-1);
+const shortcuts = {0: "resetTrim", h: "contrast", t: "tint", b: "wing", v: "decal", z: "shuffle", C: "back", c: "paint"};
+el("garage").onkeydown = event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || event.repeat || !el("garage").open) return;
+  const binding = shortcuts[event.key];
+  if (binding) {
+    event.preventDefault();
+    el(binding).click();
+  }
+};
+el("shuffle").onclick = () => paint(1 + Math.floor(Math.random() * (paints.length - 1)));
+el("decal").onclick = () => { striped = !striped; preview(); };
+el("wing").onclick = () => { wing = !wing; preview(); };
+el("tint").onclick = () => { tinted = !tinted; preview(); };
+el("contrast").onclick = () => { darkStripe = !darkStripe; striped = true; preview(); };
+el("resetTrim").onclick = () => {
+  striped = true;
+  wing = tinted = darkStripe = false;
+  preview();
+};
+function renderLanes(players) {
+  el("lanes").replaceChildren();
+  for (const p of players) {
+    const bar = document.createElement("progress");
+    bar.ariaLabel = p.name + " progress";
+    bar.max = 100;
+    bar.value = p.progress;
+    const lane = document.createElement("div");
+    lane.className = p.name === el("nick").value ? "lane mine" : "lane";
+    lane.style.setProperty("--offset", -(p.progress * 2 % 56) + "px");
+    const car = document.createElement("i");
+    car.innerHTML = carIcon(p.name !== el("nick").value);
+    lane.style.setProperty("--stripe", -(p.progress * 2 % 28) + "px");
+    car.style.left = p.progress + "%";
+    const trees = document.createElement("span");
+    trees.className = "trees";
+    lane.append(trees, bar, car);
+    el("lanes").append(p.name + (p.name === el("nick").value ? " (you)" : "") + " · " + p.wins + (p.wins === 1 ? " win" : " wins") + (p.ready ? "  ✓" : ""), lane);
+  }
+}
+
+let retryDelay = 250;
+async function poll() {
+  const sentAction = action;
+  const body = JSON.stringify({token, round, action, duration: Number(el("duration").value || 60), level: el("level").value, code: el("code").value, name: el("nick").value, typed: typed.value});
+  action = "";
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const response = await fetch("/race", {signal:controller.signal, method:"POST", headers:{"Content-Type":"application/json"}, body});
+    if (response.status === 413 || response.status === 400) {
+      el("status").textContent = "The server rejected this entry. Please rejoin.";
+      token = "";
+      el("join").hidden = false;
+      el("room").hidden = true;
+      return;
+    }
+    if (response.ok === false) throw new Error("Host unavailable");
+    const state = await response.json();
+    retryDelay = 250;
+    if (state.left || state.error) {
+      previousLanes = "";
+      round = null;
+      typed.value = "";
+      el("stats").textContent = "";
+      el("distance").textContent = "";
+      el("status").textContent = state.error || "You left the room.";
+      el("join").hidden = false;
+      el("room").hidden = true;
+      if (state.left) {
+        el("code").value = "";
+        try { history.replaceState(null, "", location.pathname); } catch {}
+      }
+      token = "";
+      el("nick").focus();
+      return;
+    }
+    const joining = !token;
+    token = state.token;
+    if (typeof location !== "undefined" && new URLSearchParams(location.search).get("room") !== state.code) {
+      try { history.replaceState(null, "", "?room=" + encodeURIComponent(state.code)); } catch {}
+    }
+    if (joining && typeof location !== "undefined") {
+      el("copyLink").textContent = "Copy link";
+      el("link").value = location.origin + location.pathname + "?room=" + encodeURIComponent(state.code);
+    }
+    if (joining || round !== state.round) el("roomName").textContent = "Room " + state.code + " / " + state.level + " / " + state.duration + "s" + (state.round ? " / Round " + state.number : "");
+    if (round && !state.round && !finished) {
+      el("hint").textContent = "Round ended. Ready up to try again.";
+    }
+    if (round !== state.round) {
+      round = state.round;
+      attempts = hits = 0;
+      finished = false;
+      el("stats").textContent = "";
+      el("distance").textContent = "";
+      typed.value = "";
+      typed.className = "";
+    }
+    el("room").hidden = false;
+    if (joining && state.winner) lastResult = state.round;
+    if (joining && lastName !== el("nick").value) {
+      games = wins = streak = bestStreak = bestSpeed = totalTime = 0;
+      el("record").textContent = el("timePlayed").textContent = "";
+      recent.length = 0;
+      el("history").hidden = true;
+      el("results").replaceChildren();
+      lastName = el("nick").value;
+    }
+    recordResult(state);
+    const me = state.players.find(p => p.name === el("nick").value.trim());
+    if (state.players.length > 0) {
+      const place = me ? state.players.findIndex(p =>
+        p.wins === me.wins && p.progress === me.progress) + 1 : 0;
+      if (place) el("position").textContent = "Standing: " + place + " of " + state.players.length;
+    }
+    const snapshot = JSON.stringify(state.players);
+    if (snapshot !== previousLanes) {
+      previousLanes = snapshot;
+      renderLanes(state.players);
+    }
+    const status = state.winner ? state.winner + " wins in " + (-state.remaining).toFixed(2) + "s!"
+      : !round ? "Everyone must be ready. At least two players needed."
+      : state.remaining > 0 ? "Starting in " + Math.ceil(state.remaining)
+      : "Go! " + Math.ceil((state.duration || 60) + state.remaining) + "s left";
+    const urgent = round && !state.winner && state.remaining <= 0 &&
+      state.duration + state.remaining <= 10;
+    el("status").classList.toggle("urgent", Boolean(urgent));
+    const label = me?.ready ? "Cancel ready" : state.winner ? "Rematch" : "Ready";
+    if (el("ready").textContent !== label) el("ready").textContent = label;
+    el("capacity").textContent = state.seats ? "Invite racers · " + state.seats +
+      (state.seats === 1 ? " seat left" : " seats left") : "Room full";
+    const readyCount = state.players.filter(p => p.ready).length;
+    const message = state.winner ? status + " · Rematch " + readyCount + "/" + state.players.length
+      : round ? status : state.players.length < 2
+      ? "Waiting for another racer. Share the room link."
+      : readyCount + "/" + state.players.length + " racers ready";
+    if (el("status").textContent !== message) el("status").textContent = message;
+    el("ready").hidden = !!round && !state.winner;
+    el("invite").hidden = el("ready").hidden;
+    if (el("invite").hidden) el("invite").open = false;
+    if (el("prompt").textContent !== state.target) el("prompt").textContent = state.target;
+    if (joining || state.remaining > 0 || state.winner) el("hint").textContent = "";
+    if (state.target && !finished) {
+      showStats(-state.remaining);
+      finished = Boolean(state.winner);
+    }
+    const wasHidden = typed.hidden;
+    typed.hidden = !state.target || !!state.winner;
+    if (wasHidden && !typed.hidden && typeof matchMedia !== "undefined" &&
+        matchMedia("(max-width:579px)").matches) {
+      el("prompt").scrollIntoView({block:"center"});
+    }
+    if (joining && !el("ready").hidden) el("ready").focus();
+    if (!typed.hidden && wasHidden) typed.focus();
+    if (typed.hidden && !wasHidden && state.winner) el("ready").focus();
+  } catch {
+    el("status").textContent = "Connection lost. Retrying...";
+    retryDelay = Math.min(4000, retryDelay * 2);
+    if (!action) action = sentAction;
+  } finally {
+    clearTimeout(timer);
+  }
+  const interval = document.hidden ? 2000 : !round || finished ? 500 : 250;
+  setTimeout(poll, Math.max(interval, retryDelay));
+}
+</script>
+</html>

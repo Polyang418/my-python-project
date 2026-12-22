@@ -1,0 +1,90 @@
+const assert = require("node:assert/strict");
+const vm = require("node:vm");
+const source = require("node:fs").readFileSync("index.html","utf8").split("<script>")[1].split("</script>")[0];
+const fields = {};
+const get = id => fields[id] ??= {style:{},classList:{toggle(){}},append(){},replaceChildren(...rows){this.rows=rows;},focus(){}};
+let state={token:"session",round:1,target:"hello",remaining:-6,players:[]};
+const offsets = [];
+const element = () => ({
+  style:{setProperty(key, value){ if (key === "--offset") offsets.push(value); }},
+  append(){}
+});
+let delay;
+const ctx=vm.createContext({AbortController,clearTimeout,document:{getElementById:get,createElement:element},fetch:async()=>({json:async()=>state}),setTimeout(fn,ms){delay=ms;}});
+vm.runInContext(source,ctx);
+async function run(){
+  let forest = false;
+  get("room").classList.toggle = name => {
+    assert.equal(name, "forest");
+    return forest = !forest;
+  };
+  get("forest").onclick();
+  assert.equal(get("forest").ariaPressed, "true");
+  get("forest").onclick();
+  assert.equal(get("forest").ariaPressed, "false");
+  get("back").onclick();
+  assert.equal(get("paintName").textContent, "Pearl");
+  get("paint").onclick();
+  get("nick").value = "Jo";
+  ctx.renderLanes([{name:"Jo",wins:0,progress:40}]);
+  assert.deepEqual(offsets, ["-24px"]);
+  assert.match(ctx.carIcon(), /#ff7043/);
+  assert.match(ctx.carIcon(true), /#4a9fde/);
+  await ctx.poll();
+  assert.equal(delay,250);
+  ctx.document.hidden = true;
+  await ctx.poll();
+  assert.equal(delay,2000);
+  ctx.document.hidden = false;
+  get("shuffle").onclick();
+  assert.notEqual(get("paintName").textContent, "Coral");
+  get("tint").onclick();
+  assert.match(ctx.carIcon(), /#445572/);
+  assert.match(ctx.carIcon(true), /#253f51/);
+  const chosen = get("paintName").textContent;
+  get("resetTrim").onclick();
+  assert.equal(get("paintName").textContent, chosen);
+  assert.match(ctx.carIcon(), /#9edbe4/);
+  const garage = get("garage");
+  get("wing").click = get("wing").onclick;
+  const key = {key:"b",preventDefault(){}};
+  garage.open = false;
+  garage.onkeydown(key);
+  assert.equal(get("wing").ariaPressed, "false");
+  garage.open = true;
+  garage.onkeydown(key);
+  assert.equal(get("wing").ariaPressed, "true");
+  garage.onkeydown({...key,ctrlKey:true});
+  assert.equal(get("wing").ariaPressed, "true");
+  const input=get("typed");
+  function type(value,data){
+    input.value=value;
+    input.selectionStart=value.length;
+    input.oninput({data});
+  }
+  type("hellx","hellx");
+  assert.equal(get("hint").textContent,"Character 5: type o");
+  await ctx.poll();
+  assert.match(get("stats").title,/Errors: 1 .* Attempts: 5/);
+  assert.equal(get("distance").textContent,"4 / 5 characters");
+  assert.equal(get("stats").textContent,"8 WPM  /  80% accuracy");
+  input.value = "hell";
+  input.oninput({data:"x",inputType:"deleteContentBackward"});
+  type("hell",null);
+  type("hello","o");
+  state.winner="Jo";
+  await ctx.poll();
+  assert.match(get("status").textContent,/wins in 6.00s/);
+  assert.match(get("status").textContent,/Rematch/);
+  assert.match(get("record").textContent,/Best: 1/);
+  assert.match(get("record").textContent,/Peak: 10 WPM/);
+  state.remaining=-12;
+  await ctx.poll();
+  assert.equal(get("stats").textContent,"10 WPM  /  83% accuracy");
+  assert.equal(get("timePlayed").textContent,"Racing time: 6.0s");
+  assert.equal(get("results").rows[0].textContent,"Race · Jo · 6.00s");
+  state={round:2,target:"",remaining:3,players:[]};
+  await ctx.poll();
+  assert.equal(get("stats").textContent,"");
+}
+run();
