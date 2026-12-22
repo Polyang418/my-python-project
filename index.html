@@ -144,6 +144,8 @@ button:active{transform:translateY(1px)}
 </details>
 <small id="position"></small><div id="lanes"></div>
 <button id="ready">Ready</button>
+<button id="board" aria-expanded="false" aria-controls="ranking">Standings (L)</button>
+<ol id="ranking" hidden></ol>
 <span id="stats"></span> <small id="distance"></small>
 <small id="gap"></small>
 <p id="prompt"></p>
@@ -215,7 +217,12 @@ el("night").onclick = () => {
   const night = el("room").classList.toggle("night");
   el("night").ariaPressed = String(night);
 };
-const roomKeys = {n:"night"};
+function showRanking(open) {
+  el("ranking").hidden = !open;
+  el("board").ariaExpanded = String(open);
+}
+el("board").onclick = () => showRanking(el("ranking").hidden);
+const roomKeys = {n:"night", l:"board"};
 el("room").onkeydown = event => {
   if (event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
       event.target.tagName === "INPUT" || !typed.hidden) return;
@@ -382,6 +389,11 @@ el("resetTrim").onclick = () => {
   preview();
 };
 function renderLanes(players) {
+  el("ranking").replaceChildren(...players.map(player => {
+    const row = document.createElement("li");
+    row.textContent = player.name + " · Wins: " + player.wins;
+    return row;
+  }));
   el("lanes").replaceChildren();
   for (const p of players) {
     const bar = document.createElement("progress");
@@ -507,6 +519,8 @@ async function poll() {
       : readyCount + "/" + state.players.length + " racers ready";
     if (el("status").textContent !== message) el("status").textContent = message;
     el("ready").hidden = !!round && !state.winner;
+    el("board").hidden = el("ready").hidden;
+    if (joining || el("board").hidden) showRanking(false);
     el("invite").hidden = el("ready").hidden;
     if (el("invite").hidden) el("invite").open = false;
     if (el("prompt").textContent !== state.target) el("prompt").textContent = state.target;
