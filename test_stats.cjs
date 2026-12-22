@@ -76,7 +76,7 @@ async function run(){
   get("ranking").hidden = true;
   get("board").onclick();
   assert.equal(get("ranking").hidden,false);
-  assert.equal(get("ranking").rows[0].textContent,"Jo · Wins: 0");
+  assert.equal(get("ranking").rows[0].textContent,"Jo · Wins: 0 · Streak: 0");
   get("typed").hidden = true;
   get("room").onkeydown({...nightKey,key:"Escape"});
   assert.equal(get("ranking").hidden,true);
