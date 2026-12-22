@@ -83,3 +83,5 @@ Press G after a finish to leave and select a new driver. This releases your room
 Switching names restores factory trim unless you customize the car again before joining.
 
 Driver records advance one level every three wins, up to level six. These local goals do not affect matchmaking or room scores.
+
+The browser stores driver records by nickname on this device. Clearing site data removes them. Stored results are for personal use and are not verified scores.

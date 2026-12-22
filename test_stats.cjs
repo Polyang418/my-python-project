@@ -146,6 +146,12 @@ async function run(){
   ctx.loadDriver();
   ctx.recordResult({round:56,winner:"Sam",target:"hello",remaining:-3});
   assert.equal(get("milestone").textContent,"10 wins reached!");
+  drivers.set("typer:driver:Sam","bad data");
+  ctx.loadDriver();
+  assert.match(get("storageNote").textContent,/Cannot load/);
+  ctx.localStorage.setItem=()=>{throw new Error("disabled")};
+  ctx.saveDriver();
+  assert.match(get("storageNote").textContent,/only for this session/);
   assert.equal(classes.finished,false);
   assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
