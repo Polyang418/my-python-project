@@ -286,6 +286,10 @@ typed.oninput = event => {
   }
 };
 
+let trimEdited = false;
+el("garage").onclick = event => {
+  if (event.target.closest("button")) trimEdited = true;
+};
 let lastName = "";
 let bestStreak = 0, bestSpeed = 0;
 const recent = [];
@@ -467,6 +471,7 @@ async function poll() {
       el("join").hidden = false;
       el("room").hidden = true;
       if (state.left) {
+        trimEdited = false;
         el("nick").select?.();
         el("code").value = "";
         try { history.replaceState(null, "", location.pathname); } catch {}
@@ -505,6 +510,8 @@ async function poll() {
       recent.length = 0;
       el("history").hidden = true;
       el("results").replaceChildren();
+      if (lastName && !trimEdited) el("resetTrim").onclick();
+      trimEdited = false;
       lastName = el("nick").value;
     }
     if (joining) showBest(courseRecord(el("nick").value, state.level));
