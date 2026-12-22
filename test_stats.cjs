@@ -64,6 +64,14 @@ async function run(){
   assert.equal(new Set(["A","B","C"].map(ctx.rivalPaint)).size,3);
   assert.equal(ctx.rivalPaint("A"),ctx.rivalPaint("A"));
   assert.match(ctx.carIcon(),/class="mirrors"/);
+  let nightClicks = 0;
+  get("night").click = () => nightClicks++;
+  const nightKey = {key:"n",target:{tagName:"BUTTON"},preventDefault(){}};
+  get("typed").hidden = true;
+  get("room").onkeydown(nightKey);
+  get("typed").hidden = false;
+  get("room").onkeydown(nightKey);
+  assert.equal(nightClicks,1);
   const input=get("typed");
   function type(value,data){
     input.value=value;
