@@ -5,8 +5,9 @@ const fields = {};
 const get = id => fields[id] ??= {style:{},classList:{toggle(){}},append(){},replaceChildren(...rows){this.rows=rows;},focus(){}};
 let state={token:"session",round:1,target:"hello",remaining:-6,players:[]};
 const offsets = [];
+const motion = {};
 const element = () => ({
-  style:{setProperty(key, value){ if (key === "--offset") offsets.push(value); }},
+  style:{setProperty(key, value){ motion[key] = value; if (key === "--offset") offsets.push(value); }},
   append(){}
 });
 let delay;
@@ -27,6 +28,7 @@ async function run(){
   get("paint").onclick();
   get("nick").value = "Jo";
   ctx.renderLanes([{name:"Jo",wins:0,progress:40}]);
+  assert.equal(motion["--curb"],"-32px");
   assert.deepEqual(offsets, ["-24px"]);
   assert.match(ctx.carIcon(), /#ff7043/);
   assert.match(ctx.carIcon(true), /#4a9fde/);
