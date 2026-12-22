@@ -240,6 +240,11 @@ el("room").onkeydown = event => {
     el("ready").click();
     return;
   }
+  if (event.key.toLowerCase() === "g" && finished) {
+    event.preventDefault();
+    el("leave").click();
+    return;
+  }
   const id = roomKeys[event.key.toLowerCase()];
   if (id && !el(id).hidden) {
     event.preventDefault();
@@ -462,6 +467,7 @@ async function poll() {
       el("join").hidden = false;
       el("room").hidden = true;
       if (state.left) {
+        el("nick").select?.();
         el("code").value = "";
         try { history.replaceState(null, "", location.pathname); } catch {}
       }
