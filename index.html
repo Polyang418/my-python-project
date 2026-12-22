@@ -99,6 +99,7 @@ button:active{transform:translateY(1px)}
 #status.countdown{padding:12px;background:#162136;border:1px solid #9edbe4;text-align:center;font-weight:bold}
 #status.finished{padding:12px;background:#162136;border:1px solid #ffe28a;color:#ffe28a}
 #ranking{max-height:12rem;overflow:auto;line-height:1.8} #board{background:#344263;color:white}
+#ranking .selected{color:#62efbb;font-weight:bold} #ranking .selected::after{content:" (you)"}
 </style>
 <small>LIVE MULTIPLAYER &nbsp; / &nbsp; 2-8 RACERS</small>
 <h1>TYPER <span>RACE</span></h1>
@@ -221,6 +222,7 @@ el("night").onclick = () => {
 function showRanking(open) {
   el("ranking").hidden = !open;
   el("board").ariaExpanded = String(open);
+  if (open) el("ranking").querySelector?.(".selected")?.scrollIntoView({block:"nearest"});
 }
 el("board").onclick = () => showRanking(el("ranking").hidden);
 const roomKeys = {n:"night", l:"board"};
@@ -397,6 +399,7 @@ el("resetTrim").onclick = () => {
 function renderLanes(players) {
   el("ranking").replaceChildren(...players.map(player => {
     const row = document.createElement("li");
+    if (player.name === el("nick").value) row.className = "selected";
     row.textContent = player.name + " · Wins: " + player.wins;
     return row;
   }));

@@ -81,6 +81,7 @@ async function run(){
   get("room").onkeydown({...nightKey,key:"Escape"});
   assert.equal(get("ranking").hidden,true);
   assert.equal(get("board").ariaExpanded,"false");
+  assert.equal(get("ranking").rows[0].className,"selected");
   const input=get("typed");
   function type(value,data){
     input.value=value;
