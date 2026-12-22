@@ -138,6 +138,7 @@ async function run(){
   assert.match(get("careerStats").textContent,/Winning characters: 5/);
   ctx.loadDriver();
   assert.match(get("careerStats").textContent,/Last win: 20 WPM/);
+  assert.equal(ctx.formatTotal(1234567),"1,234,567");
   assert.equal(classes.finished,false);
   assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
