@@ -142,6 +142,10 @@ async function run(){
   assert.equal(ctx.levelLabel(2),"Level 1 · 1 to next");
   assert.equal(ctx.levelLabel(3),"Level 2 · 3 to next");
   assert.equal(ctx.levelLabel(15),"Level 6 · Max");
+  drivers.set("typer:driver:Sam",JSON.stringify({wins:9}));
+  ctx.loadDriver();
+  ctx.recordResult({round:56,winner:"Sam",target:"hello",remaining:-3});
+  assert.equal(get("milestone").textContent,"10 wins reached!");
   assert.equal(classes.finished,false);
   assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
