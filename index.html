@@ -240,6 +240,11 @@ el("room").onkeydown = event => {
     el("ready").click();
     return;
   }
+  if (event.key.toLowerCase() === "g" && finished) {
+    event.preventDefault();
+    el("leave").click();
+    return;
+  }
   const id = roomKeys[event.key.toLowerCase()];
   if (id && !el(id).hidden) {
     event.preventDefault();
@@ -462,6 +467,7 @@ async function poll() {
       el("join").hidden = false;
       el("room").hidden = true;
       if (state.left) {
+        el("nick").select?.();
         el("code").value = "";
         try { history.replaceState(null, "", location.pathname); } catch {}
       }
@@ -528,6 +534,7 @@ async function poll() {
     el("capacity").textContent = state.seats ? "Invite racers · " + state.seats +
       (state.seats === 1 ? " seat left" : " seats left") : "Room full";
     el("ready").title = state.winner ? "R to request a rematch" : "";
+    el("leave").textContent = state.winner ? "Switch driver (G)" : "Leave room";
     const readyCount = state.players.filter(p => p.ready).length;
     const message = state.winner ? status + " · Rematch " + readyCount + "/" + state.players.length
       : round ? status : state.players.length < 2
