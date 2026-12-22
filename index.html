@@ -326,11 +326,12 @@ function driverKey() {
 function loadDriver() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(driverKey())); } catch {}
-  driver = {streak: Number.isSafeInteger(saved?.streak) ? Math.max(0, saved.streak) : 0};
+  const read = key => Number.isSafeInteger(saved?.[key]) ? Math.max(0, saved[key]) : 0;
+  driver = {streak: read("streak"), characters: read("characters")};
   showDriver();
 }
 function showDriver() {
-  el("careerStats").textContent = "Best win streak: " + driver.streak;
+  el("careerStats").textContent = "Best win streak: " + driver.streak + " · Winning characters: " + driver.characters;
 }
 function saveDriver() {
   try { localStorage.setItem(driverKey(), JSON.stringify(driver)); } catch {}
@@ -361,6 +362,7 @@ function recordResult(state) {
   } else {
     streak = 0;
   }
+  if (state.winner === el("nick").value.trim()) driver.characters += state.target.length;
   driver.streak = Math.max(driver.streak, streak);
   saveDriver();
   el("timePlayed").textContent = "Racing time: " + totalTime.toFixed(1) + "s";

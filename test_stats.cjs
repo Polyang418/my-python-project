@@ -133,6 +133,9 @@ async function run(){
   get("nick").value="Sam";
   ctx.loadDriver();
   assert.match(get("careerStats").textContent,/streak: 0/);
+  ctx.recordResult({round:55,winner:"Sam",target:"hello",remaining:-3});
+  ctx.recordResult({round:55,winner:"Sam",target:"hello",remaining:-3});
+  assert.match(get("careerStats").textContent,/Winning characters: 5/);
   assert.equal(classes.finished,false);
   assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
