@@ -156,7 +156,7 @@ button:active{transform:translateY(1px)}
 <small id="hint"></small>
 <input id="typed" aria-describedby="prompt hint" maxlength="160" autocorrect="off" aria-label="Type the sentence" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
 <p id="personalBest"></p><small id="milestone" role="status"></small>
-<details id="career"><summary>Driver records</summary><p id="careerStats"></p></details>
+<details id="career"><summary>Driver records</summary><p id="careerStats"></p><small id="storageNote"></small></details>
 <p id="record"></p><small id="timePlayed"></small>
 <details id="history" hidden><summary>Recent rounds</summary><ol id="results"></ol></details>
 <button id="forest" aria-pressed="false">Forest track</button>
@@ -325,7 +325,13 @@ function driverKey() {
 }
 function loadDriver() {
   let saved;
-  try { saved = JSON.parse(localStorage.getItem(driverKey())); } catch {}
+  el("storageNote").textContent = "";
+  try {
+    const raw = localStorage.getItem(driverKey());
+    if (raw) saved = JSON.parse(raw);
+  } catch {
+    el("storageNote").textContent = "Cannot load saved records. You can still race.";
+  }
   const read = key => Number.isSafeInteger(saved?.[key]) ? Math.max(0, saved[key]) : 0;
   driver = {streak: read("streak"), characters: read("characters"), last: read("last"), wins: read("wins")};
   showDriver();
@@ -343,7 +349,8 @@ function showDriver() {
     (driver.last ? " · Last win: " + driver.last + " WPM" : "");
 }
 function saveDriver() {
-  try { localStorage.setItem(driverKey(), JSON.stringify(driver)); } catch {}
+  try { localStorage.setItem(driverKey(), JSON.stringify(driver)); }
+  catch { el("storageNote").textContent = "Records are available only for this session."; }
   showDriver();
 }
 function recordResult(state) {
