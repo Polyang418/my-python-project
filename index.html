@@ -167,7 +167,12 @@ button:active{transform:translateY(1px)}
 const el = id => document.getElementById(id);
 const typed = el("typed");
 let token = "", round = null, action = "";
-try { el("nick").value = localStorage.getItem("racerName") || ""; } catch {}
+function storedNickname(value) {
+  if (typeof value !== "string") return "";
+  const name = value.trim().normalize("NFC");
+  return name.length <= 16 && !/[\p{C}]/u.test(name) ? name : "";
+}
+try { el("nick").value = storedNickname(localStorage.getItem("racerName")); } catch {}
 const pace = el("pace");
 try {
   const saved = localStorage.getItem("personalPace");
