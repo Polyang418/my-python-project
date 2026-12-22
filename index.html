@@ -153,7 +153,7 @@ button:active{transform:translateY(1px)}
 <p id="record"></p><small id="timePlayed"></small>
 <details id="history" hidden><summary>Recent rounds</summary><ol id="results"></ol></details>
 <button id="forest" aria-pressed="false">Forest track</button>
-<button id="night" aria-pressed="false">Night track</button>
+<button id="night" aria-pressed="false">Night track (N)</button>
 <button id="leave">Leave room</button>
 </section>
 <script>
@@ -214,6 +214,16 @@ el("forest").onclick = () => {
 el("night").onclick = () => {
   const night = el("room").classList.toggle("night");
   el("night").ariaPressed = String(night);
+};
+const roomKeys = {n:"night"};
+el("room").onkeydown = event => {
+  if (event.repeat || event.ctrlKey || event.altKey || event.metaKey ||
+      event.target.tagName === "INPUT" || !typed.hidden) return;
+  const id = roomKeys[event.key.toLowerCase()];
+  if (id && !el(id).hidden) {
+    event.preventDefault();
+    el(id).click();
+  }
 };
 el("leave").onclick = () => action = "leave";
 typed.onpaste = typed.ondrop = event => event.preventDefault();
