@@ -140,6 +140,7 @@ button:active{transform:translateY(1px)}
 <p id="prompt"></p>
 <small id="hint"></small>
 <input id="typed" aria-describedby="prompt hint" maxlength="160" autocorrect="off" aria-label="Type the sentence" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
+<p id="personalBest"></p>
 <p id="record"></p><small id="timePlayed"></small>
 <details id="history" hidden><summary>Recent rounds</summary><ol id="results"></ol></details>
 <button id="forest" aria-pressed="false">Forest track</button>
@@ -246,6 +247,26 @@ const recent = [];
 let totalTime = 0;
 let games = 0, wins = 0, streak = 0, lastResult = null;
 
+function courseRecord(name, course, speed = 0) {
+  const key = "typer:best:" + JSON.stringify([name, course]);
+  let best = 0;
+  try {
+    const saved = Number(localStorage.getItem(key));
+    if (Number.isSafeInteger(saved) && saved > 0) best = saved;
+  } catch {}
+  if (Number.isSafeInteger(speed) && speed > best) {
+    best = speed;
+    try { localStorage.setItem(key, String(best)); } catch {}
+  }
+  return best;
+}
+
+let personalBest = 0;
+function showBest(speed) {
+  personalBest = speed;
+  el("personalBest").textContent = speed ? "Course best: " + speed + " WPM" : "";
+}
+
 function recordResult(state) {
   if (!state.winner || state.round === lastResult) return;
   lastResult = state.round;
@@ -264,6 +285,7 @@ function recordResult(state) {
     if (state.remaining < 0) {
       const wpm = Math.round(state.target.length * 12 / -state.remaining);
       bestSpeed = Math.max(bestSpeed, wpm);
+      showBest(Math.max(personalBest, courseRecord(state.winner, state.level, wpm)));
     }
     streak++;
     bestStreak = Math.max(streak, bestStreak);
@@ -423,6 +445,7 @@ async function poll() {
       el("results").replaceChildren();
       lastName = el("nick").value;
     }
+    if (joining) showBest(courseRecord(el("nick").value, state.level));
     recordResult(state);
     const me = state.players.find(p => p.name === el("nick").value.trim());
     if (state.players.length > 0) {

@@ -80,6 +80,16 @@ async function run(){
   assert.match(get("status").textContent,/Rematch/);
   assert.match(get("record").textContent,/Best: 1/);
   assert.match(get("record").textContent,/Peak: 10 WPM/);
+  assert.equal(get("personalBest").textContent,"Course best: 10 WPM");
+  const records = new Map();
+  ctx.localStorage = {getItem:key=>records.get(key),setItem:(k,v)=>records.set(k,v)};
+  assert.equal(ctx.courseRecord("Jo","Sprint",48),48);
+  assert.equal(ctx.courseRecord("Jo","Sprint",32),48);
+  assert.equal(ctx.courseRecord("Jo","Sprint"),48);
+  assert.equal(ctx.courseRecord("Kim","Sprint"),0);
+  assert.equal(ctx.courseRecord("Jo","Long"),0);
+  ctx.localStorage.getItem = () => "invalid";
+  assert.equal(ctx.courseRecord("Jo","Sprint"),0);
   state.remaining=-12;
   await ctx.poll();
   assert.equal(get("stats").textContent,"10 WPM  /  83% accuracy");

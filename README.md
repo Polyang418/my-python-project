@@ -66,7 +66,9 @@ Try Pit radio, Lap splits, Starting grid, Rally notes or Car setup in the
 course menu. Open Invite racers to copy a room link and see open seats.
 Recent rounds lists the last five results. Peak WPM uses winning runs only.
 The tab tracks time spent in completed rounds and your longest winning streak.
-Changing your nickname or refreshing clears these records.
+Changing your nickname or refreshing resets the tab statistics.
+Course bests are separate. The browser stores your fastest winning WPM for
+each nickname and course. Clear the site's local storage to remove them.
 
 ## Personal pace
 
