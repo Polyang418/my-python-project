@@ -81,3 +81,5 @@ After a finish, press R with focus in the room to request a rematch. L opens sta
 Press G after a finish to leave and select a new driver. This releases your room seat.
 
 Switching names restores factory trim unless you customize the car again before joining.
+
+Driver records advance one level every three wins, up to level six. These local goals do not affect matchmaking or room scores.
