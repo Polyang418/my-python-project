@@ -327,11 +327,12 @@ function loadDriver() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(driverKey())); } catch {}
   const read = key => Number.isSafeInteger(saved?.[key]) ? Math.max(0, saved[key]) : 0;
-  driver = {streak: read("streak"), characters: read("characters")};
+  driver = {streak: read("streak"), characters: read("characters"), last: read("last")};
   showDriver();
 }
 function showDriver() {
-  el("careerStats").textContent = "Best win streak: " + driver.streak + " · Winning characters: " + driver.characters;
+  el("careerStats").textContent = "Best win streak: " + driver.streak + " · Winning characters: " + driver.characters +
+    (driver.last ? " · Last win: " + driver.last + " WPM" : "");
 }
 function saveDriver() {
   try { localStorage.setItem(driverKey(), JSON.stringify(driver)); } catch {}
@@ -354,6 +355,7 @@ function recordResult(state) {
     wins++;
     if (state.remaining < 0) {
       const wpm = Math.round(state.target.length * 12 / -state.remaining);
+      driver.last = wpm;
       bestSpeed = Math.max(bestSpeed, wpm);
       showBest(Math.max(personalBest, courseRecord(state.winner, state.level, wpm)));
     }
