@@ -107,6 +107,7 @@ async function run(){
   get("status").classList.toggle = (key,on) => classes[key]=on;
   state={round:2,target:"",remaining:3,players:[]};
   await ctx.poll();
+  assert.equal(classes.finished,false);
   assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
 }
