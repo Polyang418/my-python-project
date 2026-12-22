@@ -155,7 +155,7 @@ button:active{transform:translateY(1px)}
 <p id="prompt"></p>
 <small id="hint"></small>
 <input id="typed" aria-describedby="prompt hint" maxlength="160" autocorrect="off" aria-label="Type the sentence" autocomplete="off" autocapitalize="off" spellcheck="false" hidden>
-<p id="personalBest"></p>
+<p id="personalBest"></p><small id="milestone" role="status"></small>
 <details id="career"><summary>Driver records</summary><p id="careerStats"></p></details>
 <p id="record"></p><small id="timePlayed"></small>
 <details id="history" hidden><summary>Recent rounds</summary><ol id="results"></ol></details>
@@ -362,6 +362,7 @@ function recordResult(state) {
   if (state.winner === el("nick").value?.trim()) {
     wins++;
     driver.wins++;
+    if (driver.wins % 10 === 0) el("milestone").textContent = driver.wins + " wins reached!";
     if (state.remaining < 0) {
       const wpm = Math.round(state.target.length * 12 / -state.remaining);
       driver.last = wpm;
@@ -528,6 +529,7 @@ async function poll() {
     if (round && !state.round && !finished) {
       el("hint").textContent = "Round ended. Ready up to try again.";
     }
+    if (joining || round !== state.round) el("milestone").textContent = "";
     if (round !== state.round) {
       round = state.round;
       attempts = hits = 0;
