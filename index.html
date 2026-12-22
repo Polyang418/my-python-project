@@ -308,11 +308,16 @@ let striped = true;
 let wing = false;
 let tinted = false;
 let darkStripe = false;
-function carIcon(rival = false) {
+function rivalPaint(name) {
+  const colors = ["#4a9fde", "#bc81dd", "#e5bf55"];
+  const index = Array.from(name).reduce((sum, c) => sum + c.codePointAt(0), 0);
+  return colors[index % colors.length];
+}
+function carIcon(rival = false, name = "") {
   return `<svg aria-hidden="true" viewBox="0 0 54 38" width="38" height="27">
     <g transform="translate(52 19) rotate(90) translate(-14 0)">
     <path fill="#111722" d="M-2 7h5v10h-5z M25 7h5v10h-5z M-2 33h5v10h-5z M25 33h5v10h-5z"/>
-    <rect width="28" height="50" fill="${rival ? "#4a9fde" : paints[paintIndex]}"/>
+    <rect width="28" height="50" fill="${rival ? rivalPaint(name) : paints[paintIndex]}"/>
     <rect x="4" y="8" width="20" height="10" fill="${rival ? "#253f51" : tinted ? "#445572" : "#9edbe4"}"/>
     <path d="M6 15L12 10" stroke="#d3f2ff" stroke-width="2"/>
     <path class="lamps" fill="#80242a" d="M2 45h5v3H2z M21 45h5v3h-5z"/>
@@ -371,7 +376,7 @@ function renderLanes(players) {
     lane.className = p.name === el("nick").value ? "lane mine" : "lane";
     lane.style.setProperty("--offset", -(p.progress * 2 % 56) + "px");
     const car = document.createElement("i");
-    car.innerHTML = carIcon(p.name !== el("nick").value);
+    car.innerHTML = carIcon(p.name !== el("nick").value, p.name);
     lane.style.setProperty("--stripe", -(p.progress * 2 % 28) + "px");
     car.style.left = p.progress + "%";
     lane.style.setProperty("--curb", -(p.progress * 2 % 48) + "px");

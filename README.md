@@ -54,7 +54,7 @@ open garage, C cycles forward, Shift+C goes back and Z picks a different
 color. V toggles the stripe, H changes its color, B toggles the spoiler,
 T tints the glass and 0 resets trim without changing paint.
 
-Your choices appear on your own screen. Opponents are always blue. The track markings, car
+Your choices appear on your own screen. Opponents use blue, violet or gold based on their nickname. The track markings, car
 geometry, paint palette and trim controls are adapted from @robotbowie's
 Pocket Racer (`python-project/racer.py`).
 

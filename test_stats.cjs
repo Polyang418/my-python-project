@@ -59,6 +59,8 @@ async function run(){
   assert.equal(get("wing").ariaPressed, "true");
   garage.onkeydown({...key,ctrlKey:true});
   assert.equal(get("wing").ariaPressed, "true");
+  assert.equal(new Set(["A","B","C"].map(ctx.rivalPaint)).size,3);
+  assert.equal(ctx.rivalPaint("A"),ctx.rivalPaint("A"));
   const input=get("typed");
   function type(value,data){
     input.value=value;
