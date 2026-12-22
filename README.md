@@ -75,3 +75,5 @@ each nickname and course. Clear the site's local storage to remove them.
 Focus the personal pace menu and press 1, 2 or 3 for 30, 40 or 60 WPM.
 Press 0 to turn the target off. The browser remembers your choice.
 Only you see your pace comparison. It has no effect on who wins.
+
+After a finish, press R with focus in the room to request a rematch. L opens standings and Escape closes them.
