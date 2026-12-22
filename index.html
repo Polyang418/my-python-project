@@ -96,6 +96,7 @@ button:active{transform:translateY(1px)}
 .night .mirrors{fill:#fff3ba}
 .lane .flag{position:absolute;right:-4px;top:0;width:8px;height:28px;
   background:repeating-conic-gradient(#eee 0 25%,#151b20 0 50%) 0 0/8px 8px}
+#status.countdown{padding:12px;background:#162136;border:1px solid #9edbe4;text-align:center;font-weight:bold}
 </style>
 <small>LIVE MULTIPLAYER &nbsp; / &nbsp; 2-8 RACERS</small>
 <h1>TYPER <span>RACE</span></h1>
@@ -479,6 +480,7 @@ async function poll() {
       : !round ? "Everyone must be ready. At least two players needed."
       : state.remaining > 0 ? "Starting in " + Math.ceil(state.remaining)
       : "Go! " + Math.ceil((state.duration || 60) + state.remaining) + "s left";
+    el("status").classList.toggle("countdown", Boolean(round && state.remaining > 0));
     const urgent = round && !state.winner && state.remaining <= 0 &&
       state.duration + state.remaining <= 10;
     el("status").classList.toggle("urgent", Boolean(urgent));

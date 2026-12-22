@@ -103,8 +103,11 @@ async function run(){
   assert.equal(get("stats").textContent,"10 WPM  /  83% accuracy");
   assert.equal(get("timePlayed").textContent,"Racing time: 6.0s");
   assert.equal(get("results").rows[0].textContent,"Race · Jo · 6.00s");
+  const classes = {};
+  get("status").classList.toggle = (key,on) => classes[key]=on;
   state={round:2,target:"",remaining:3,players:[]};
   await ctx.poll();
+  assert.equal(classes.countdown,true);
   assert.equal(get("stats").textContent,"");
 }
 run();
