@@ -89,6 +89,7 @@ button:active{transform:translateY(1px)}
   background:var(--tree) 0 0/80px 10px repeat-x,var(--tree) 32px 100%/80px 10px repeat-x;
 }
 .forest.night .trees{--leaf:#1c473a}
+@media(prefers-reduced-motion:no-preference){.lane::after{background-position-x:var(--curb)}}
 </style>
 <small>LIVE MULTIPLAYER &nbsp; / &nbsp; 2-8 RACERS</small>
 <h1>TYPER <span>RACE</span></h1>
@@ -370,6 +371,7 @@ function renderLanes(players) {
     car.innerHTML = carIcon(p.name !== el("nick").value);
     lane.style.setProperty("--stripe", -(p.progress * 2 % 28) + "px");
     car.style.left = p.progress + "%";
+    lane.style.setProperty("--curb", -(p.progress * 2 % 48) + "px");
     const trees = document.createElement("span");
     trees.className = "trees";
     lane.append(trees, bar, car);
