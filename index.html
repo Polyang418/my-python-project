@@ -100,6 +100,7 @@ button:active{transform:translateY(1px)}
 #status.finished{padding:12px;background:#162136;border:1px solid #ffe28a;color:#ffe28a}
 #ranking{max-height:12rem;overflow:auto;line-height:1.8} #board{background:#344263;color:white}
 #ranking .selected{color:#62efbb;font-weight:bold} #ranking .selected::after{content:" (you)"}
+#garageKeys{width:100%;color:#ffe28a;line-height:1.6}
 </style>
 <small>LIVE MULTIPLAYER &nbsp; / &nbsp; 2-8 RACERS</small>
 <h1>TYPER <span>RACE</span></h1>
@@ -125,7 +126,8 @@ button:active{transform:translateY(1px)}
 </select></label>
 <button>Join race</button>
 <details id="garage">
-<summary>Garage</summary>
+<summary aria-describedby="garageKeys">Garage</summary>
+<small id="garageKeys">C paint · V stripe · T tint · B spoiler · 0 reset</small>
 <button type="button" id="preview" aria-label="Change car paint"></button>
 <output id="paintName"></output>
 <button type="button" id="paint">Next paint (c)</button>
