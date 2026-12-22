@@ -151,6 +151,20 @@ const el = id => document.getElementById(id);
 const typed = el("typed");
 let token = "", round = null, action = "";
 try { el("nick").value = localStorage.getItem("racerName") || ""; } catch {}
+const pace = el("pace");
+try {
+  const saved = localStorage.getItem("personalPace");
+  if (["0", "30", "40", "60"].includes(saved)) pace.value = saved;
+} catch {}
+pace.onchange = () => {
+  try { localStorage.setItem("personalPace", pace.value); } catch {}
+};
+pace.onkeydown = event => {
+  if (event.ctrlKey || event.altKey || event.metaKey || !/^[0-3]$/.test(event.key)) return;
+  event.preventDefault();
+  pace.value = ["0", "30", "40", "60"][Number(event.key)];
+  pace.onchange();
+};
 el("generate").onclick = () => {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const bytes = crypto.getRandomValues(new Uint8Array(6));

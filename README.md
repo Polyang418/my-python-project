@@ -67,3 +67,9 @@ course menu. Open Invite racers to copy a room link and see open seats.
 Recent rounds lists the last five results. Peak WPM uses winning runs only.
 The tab tracks time spent in completed rounds and your longest winning streak.
 Changing your nickname or refreshing clears these records.
+
+## Personal pace
+
+Focus the personal pace menu and press 1, 2 or 3 for 30, 40 or 60 WPM.
+Press 0 to turn the target off. The browser remembers your choice.
+Only you see your pace comparison. It has no effect on who wins.
